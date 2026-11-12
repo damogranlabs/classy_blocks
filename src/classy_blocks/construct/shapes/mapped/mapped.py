@@ -67,7 +67,7 @@ class MappedShape(Shape):
                 hexa, side = self.description.locate(face)
                 self._lofts[hexa].project_side(side, name, edges=True)
 
-    def _register(self, iterations: int = 100) -> MatrixType:
+    def _register(self, iterations: int = 30) -> MatrixType:
         """Finds a matrix transform that moves initial description's points
         closest to the actual provided triangulated surfaces."""
         sources = np.concatenate([self.description.points[idx] for idx in self.fitted.values()])
@@ -126,7 +126,12 @@ class MappedShape(Shape):
             clamp: ClampBase = CLAMPS[self.labels[i].kind](points[i], self.labels[i].target)
             optimizer.add_clamp(clamp)
 
-        return optimizer.optimize(tolerance=1e-5)
+        optimizer.config.method = "Nelder-Mead"
+        optimizer.config.relaxation_iterations = 5
+        optimizer.config.relaxation_start = 0.2
+        optimizer.config.max_iterations = 20
+        optimizer.config.rel_tol = 1e-5
+        return optimizer.optimize()
 
     @property
     def geometry(self) -> GeometryType:

@@ -41,6 +41,10 @@ class ClampBase(abc.ABC):
 
         return result.x
 
+    def rebase(self, position: PointType) -> None:  # noqa: B027
+        """Called before each optimization of this clamp; clamps whose
+        parametrization depends on current position rebuild it here."""
+
     def update_params(self, params: list[float]):
         """Updates parameters to given."""
         self.params = params

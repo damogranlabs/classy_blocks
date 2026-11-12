@@ -190,7 +190,7 @@ class TriangulatedSurfaceClampTests(unittest.TestCase):
     def test_init(self):
         clamp = TriangulatedSurfaceClamp(self.position, self.surface)
 
-        np.testing.assert_array_almost_equal(clamp.params, [0, 0])
+        np.testing.assert_array_almost_equal(clamp.function(clamp.params), self.position)
 
     def test_init_off_surface(self):
         clamp = TriangulatedSurfaceClamp([1.5, 0.3, 0.15], self.surface)
@@ -200,7 +200,22 @@ class TriangulatedSurfaceClampTests(unittest.TestCase):
     def test_move_stays_on_surface(self):
         clamp = TriangulatedSurfaceClamp(self.position, self.surface)
 
-        clamp.update_params([0.2, 0.3])
+        clamp.update_params([clamp.params[0] + 0.05])
 
         self.assertGreater(f.norm(clamp.position - self.position), 0.1)
         self.assertAlmostEqual(self.distance(clamp.position), 0)
+
+    def test_moves_both_ways(self):
+        """The seam of a closed section is away from the point"""
+        clamp = TriangulatedSurfaceClamp(self.position, self.surface)
+
+        self.assertAlmostEqual(clamp.params[0], 0.5, places=1)
+
+    def test_rebase_alternates(self):
+        clamp = TriangulatedSurfaceClamp(self.position, self.surface)
+        cut = clamp.cut
+
+        clamp.rebase(self.position)
+
+        self.assertAlmostEqual(np.dot(cut, clamp.cut), 0)
+        self.assertAlmostEqual(np.dot(self.surface.get_normal(self.position), clamp.cut), 0)

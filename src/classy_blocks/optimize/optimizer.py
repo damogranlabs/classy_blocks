@@ -104,6 +104,7 @@ class OptimizerBase(abc.ABC):
         rollback changes if local quality decreased after optimization"""
         junction = self.grid.get_junction_from_clamp(clamp)
         initial_position = copy.copy(junction.point)
+        clamp.rebase(initial_position)
         initial_params = copy.copy(clamp.params)
 
         def fquality(params):
@@ -143,6 +144,7 @@ class OptimizerBase(abc.ABC):
                 raise OptimizationError("No improvement")
         except OptimizationError as e:
             # roll back to the initial state
+            clamp.update_params(initial_params)
             crecord.grid_final = self.grid.update(junction.index, initial_position)
             crecord.rolled_back = True
             crecord.error_message = str(e)
